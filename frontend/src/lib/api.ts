@@ -1,4 +1,4 @@
-/** Small typed client for the Prisma REST API. */
+/** Small typed client for the CRUD REST API. */
 import type { Lang } from './i18n';
 import { translateApiMessage } from './i18n/apiMessages';
 

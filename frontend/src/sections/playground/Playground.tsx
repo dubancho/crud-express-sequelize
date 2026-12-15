@@ -1,32 +1,16 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { Dices, RotateCcw, Send } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { readExecutedSql, SqlLog, type SqlEntry } from '../components/SqlLog';
-import { Accent, Rich } from '../components/Rich';
-import { Field, fieldClass, GhostButton, PillButton } from '../components/ui';
-import { useI18n } from '../lib/i18n';
-import { translateApiMessage } from '../lib/i18n/apiMessages';
-import { EASE_OUT_EXPO, PRIMARY } from '../lib/motion';
-import { CodeBlock } from './stack/CodeBlock';
-
-const API_BASE = import.meta.env.VITE_API_URL ?? '/api';
-const PATH = '/playground/coffees';
-
-type Method = 'GET' | 'POST' | 'PUT' | 'DELETE';
-type Roast = 'light' | 'medium' | 'dark';
-
-interface CoffeeInput {
-  name: string;
-  origin: string;
-  roast: Roast;
-  price: number;
-}
-interface Coffee extends CoffeeInput {
-  id: number;
-}
+import { useMemo } from 'react';
+import { Accent, Rich } from '../../components/Rich';
+import { SqlLog } from '../../components/SqlLog';
+import { Field, fieldClass, GhostButton, PillButton } from '../../components/ui';
+import { useI18n } from '../../lib/i18n';
+import { EASE_OUT_EXPO, PRIMARY } from '../../lib/motion';
+import { type Method, type Roast, ROASTS } from '../../lib/playgroundApi';
+import { CodeBlock } from '../stack/CodeBlock';
+import { usePlayground } from './usePlayground';
 
 const METHODS: Method[] = ['GET', 'POST', 'PUT', 'DELETE'];
-const ROASTS: Roast[] = ['light', 'medium', 'dark'];
 
 const METHOD_STYLE: Record<Method, { active: string; idle: string }> = {
   GET: { active: 'bg-primary/15 text-primary ring-1 ring-primary/50', idle: 'text-primary/60' },
@@ -35,175 +19,37 @@ const METHOD_STYLE: Record<Method, { active: string; idle: string }> = {
   DELETE: { active: 'bg-red-400/15 text-red-300 ring-1 ring-red-400/40', idle: 'text-red-300/60' },
 };
 
-/** Extra mock coffees the dice pick from, so POST always has realistic data at hand. */
-const MOCK_POOL: CoffeeInput[] = [
-  { name: 'Salento Honey', origin: 'Quindío', roast: 'medium', price: 46000 },
-  { name: 'Cauca Volcánico', origin: 'Cauca', roast: 'dark', price: 39000 },
-  { name: 'Tolima Lavado', origin: 'Tolima', roast: 'light', price: 41000 },
-  { name: 'Santander Sombra', origin: 'Santander', roast: 'medium', price: 36000 },
-  { name: 'Risaralda Rojo', origin: 'Risaralda', roast: 'dark', price: 33000 },
-  { name: 'Boyacá Pink Bourbon', origin: 'Boyacá', roast: 'light', price: 72000 },
-];
-
-const randomMock = (current?: string) => {
-  const pool = MOCK_POOL.filter((c) => c.name !== current);
-  return { ...pool[Math.floor(Math.random() * pool.length)] };
-};
-
-interface Result {
-  ok: boolean;
-  status: string;
-  body: string;
-}
-
-/** A real REST client on mock data: every button sends an actual request to the API. */
+/** Live demo: a small REST client that sends real requests to the playground endpoints. */
 export function Playground() {
-  const { t, lang } = useI18n();
+  const { t } = useI18n();
   const p = t.playground;
-  const [rows, setRows] = useState<Coffee[]>([]);
-  const [method, setMethod] = useState<Method>('GET');
-  const [selectedId, setSelectedId] = useState<number | null>(null);
-  const [form, setForm] = useState<CoffeeInput>(() => randomMock());
-  const [result, setResult] = useState<Result | null>(null);
-  const [errors, setErrors] = useState<Record<string, string>>({});
-  const [busy, setBusy] = useState(false);
-  const [resetting, setResetting] = useState(false);
-  const [flashId, setFlashId] = useState<number | null>(null);
-  const [sqlLog, setSqlLog] = useState<SqlEntry[]>([]);
-  const sqlId = useRef(0);
-  const logSql = useCallback((res: Response, method: string, path: string) => {
-    const entry = { id: ++sqlId.current, method, path, status: res.status, statements: readExecutedSql(res) };
-    setSqlLog((log) => [entry, ...log].slice(0, 6));
-  }, []);
+  const {
+    rows,
+    method,
+    selectedId,
+    form,
+    result,
+    errors,
+    busy,
+    resetting,
+    flashId,
+    sqlLog,
+    hasBody,
+    canSend,
+    requestText,
+    chooseMethod,
+    selectRow,
+    chooseTarget,
+    setField: set,
+    rollMock,
+    send,
+    reset,
+  } = usePlayground();
 
   const price = useMemo(
     () => new Intl.NumberFormat(t.meta.locale, { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }),
     [t.meta.locale],
   );
-
-  const loadRows = useCallback(async () => {
-    try {
-      const res = await fetch(`${API_BASE}${PATH}`);
-      if (res.ok) setRows((await res.json()).data);
-    } catch {
-      /* the request panel shows network errors */
-    }
-  }, []);
-
-  useEffect(() => {
-    loadRows();
-  }, [loadRows]);
-
-  // Drop the selection if its row disappeared
-  useEffect(() => {
-    if (selectedId !== null && !rows.some((r) => r.id === selectedId)) setSelectedId(null);
-  }, [rows, selectedId]);
-
-  const selected = rows.find((r) => r.id === selectedId) ?? null;
-  const needsId = method === 'PUT' || method === 'DELETE';
-  const hasBody = method === 'POST' || method === 'PUT';
-  const idInPath = method === 'POST' ? null : selectedId;
-  const url = `/api${PATH}${idInPath !== null ? `/${idInPath}` : ''}`;
-  const canSend = !busy && (!needsId || selectedId !== null);
-
-  const requestText = useMemo(() => {
-    const head = `${method} ${needsId && selectedId === null ? `/api${PATH}/:id` : url} HTTP/1.1\nHost: localhost:4000`;
-    if (!hasBody) return head;
-    return `${head}\nContent-Type: application/json\n\n${JSON.stringify(form, null, 2)}`;
-  }, [method, needsId, selectedId, url, hasBody, form]);
-
-  function chooseMethod(next: Method) {
-    setMethod(next);
-    setErrors({});
-    if (next === 'PUT' && selected) setForm(toInput(selected));
-    if (next === 'POST') setForm(randomMock());
-  }
-
-  function selectRow(row: Coffee) {
-    setSelectedId(row.id);
-    if (method === 'POST') setMethod('PUT');
-    if (method === 'POST' || method === 'PUT') setForm(toInput(row));
-    setErrors({});
-  }
-
-  function chooseTarget(value: string) {
-    const row = rows.find((r) => r.id === Number(value));
-    if (!row) return setSelectedId(null);
-    setSelectedId(row.id);
-    if (method === 'PUT') setForm(toInput(row));
-  }
-
-  async function send() {
-    if (!canSend) return;
-    setBusy(true);
-    setErrors({});
-    const started = performance.now();
-    try {
-      const res = await fetch(`${API_BASE}${url.replace(/^\/api/, '')}`, {
-        method,
-        headers: hasBody ? { 'Content-Type': 'application/json' } : undefined,
-        body: hasBody ? JSON.stringify(form) : undefined,
-      });
-      const ms = Math.round(performance.now() - started);
-      logSql(res, method, url);
-      const json = res.status === 204 ? null : await res.json().catch(() => null);
-      setResult({
-        ok: res.ok,
-        status: `${res.status} ${res.statusText} · ${ms} ms`,
-        body: json === null ? t.stack.api.emptyBody : JSON.stringify(json, null, 2),
-      });
-
-      if (res.status === 400 && json?.error?.details) {
-        const next: Record<string, string> = {};
-        for (const d of json.error.details as { field: string; message: string }[]) {
-          next[d.field] ??= translateApiMessage(d.message, lang);
-        }
-        setErrors(next);
-      }
-      if (res.ok && method !== 'GET') {
-        await loadRows();
-        if (method === 'POST') {
-          setFlashId(json.data.id);
-          setSelectedId(json.data.id);
-          setForm(randomMock(form.name));
-        }
-        if (method === 'PUT') setFlashId(selectedId);
-      }
-      if (res.ok && method === 'GET' && selectedId !== null) setFlashId(selectedId);
-    } catch {
-      setResult({ ok: false, status: t.stack.api.networkError, body: JSON.stringify(p.networkError) });
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function reset() {
-    setResetting(true);
-    try {
-      const res = await fetch(`${API_BASE}${PATH}/reset`, { method: 'POST' });
-      logSql(res, 'POST', `/api${PATH}/reset`);
-      const json = await res.json();
-      setResult({
-        ok: res.ok,
-        status: `${res.status} ${res.statusText} · POST /api${PATH}/reset`,
-        body: JSON.stringify(json, null, 2),
-      });
-      if (res.ok) setRows(json.data);
-    } catch {
-      setResult({ ok: false, status: t.stack.api.networkError, body: JSON.stringify(p.networkError) });
-    } finally {
-      setResetting(false);
-    }
-  }
-
-  // Clear the highlight after its animation
-  useEffect(() => {
-    if (flashId === null) return;
-    const timer = setTimeout(() => setFlashId(null), 1600);
-    return () => clearTimeout(timer);
-  }, [flashId]);
-
-  const set = <K extends keyof CoffeeInput>(key: K, value: CoffeeInput[K]) => setForm((f) => ({ ...f, [key]: value }));
 
   return (
     <section id="playground" className="relative bg-black px-4 py-24 sm:px-6 sm:py-32" aria-labelledby="playground-title">
@@ -317,7 +163,7 @@ export function Playground() {
                 {busy ? p.sending : p.send}
               </PillButton>
               {method === 'POST' && (
-                <GhostButton onClick={() => setForm(randomMock(form.name))} title={p.mock}>
+                <GhostButton onClick={rollMock} title={p.mock}>
                   <Dices className="h-4 w-4" /> {p.mock}
                 </GhostButton>
               )}
@@ -423,5 +269,3 @@ export function Playground() {
     </section>
   );
 }
-
-const toInput = ({ name, origin, roast, price }: Coffee): CoffeeInput => ({ name, origin, roast, price });

@@ -7,6 +7,9 @@ export const paginationSchema = z.object({
 
 export type Pagination = z.infer<typeof paginationSchema>;
 
+/** Rows to skip for the requested page. */
+export const offsetOf = ({ page, limit }: Pagination) => (page - 1) * limit;
+
 export interface Paginated<T> {
   data: T[];
   meta: { page: number; limit: number; total: number; totalPages: number };

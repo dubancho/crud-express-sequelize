@@ -1,11 +1,16 @@
-import type { NextFunction, Request, Response } from 'express';
-import { authService } from '../modules/auth/auth.service.js';
+import type { NextFunction, Request, RequestHandler, Response } from 'express';
 import { HttpError } from '../utils/HttpError.js';
 
-/** Requires a valid `Authorization: Bearer <jwt>` header. Puts the payload in res.locals.user. */
-export function requireAuth(req: Request, res: Response, next: NextFunction) {
-  const [scheme, token] = (req.headers.authorization ?? '').split(' ');
-  if (scheme !== 'Bearer' || !token) throw HttpError.unauthorized();
-  res.locals.user = authService.verify(token);
-  next();
+/**
+ * Builds the middleware that requires a valid `Authorization: Bearer <jwt>` header.
+ * It receives the verification function, so it does not depend on how tokens are made.
+ * The token's claims end up in res.locals.user.
+ */
+export function createRequireAuth(verify: (token: string) => unknown): RequestHandler {
+  return (req: Request, res: Response, next: NextFunction) => {
+    const [scheme, token] = (req.headers.authorization ?? '').split(' ');
+    if (scheme !== 'Bearer' || !token) throw HttpError.unauthorized();
+    res.locals.user = verify(token);
+    next();
+  };
 }

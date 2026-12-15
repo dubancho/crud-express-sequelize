@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { api, ApiError, setAuthToken, type Program, type ProgramInput } from './api';
 import { fallbackPrograms } from './fallbackPrograms';
 
-const TOKEN_KEY = 'prisma.token';
+const TOKEN_KEY = 'crud.token';
 
 /** What the CRUD console should show when it opens. */
 export type ConsoleTarget =

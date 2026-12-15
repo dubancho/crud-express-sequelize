@@ -1,44 +1,54 @@
-import { MockCoffee } from './coffee.model.js';
 import { mockCoffees } from './coffee.mockData.js';
+import { MockCoffee } from './coffee.model.js';
 import type { CoffeeDTO, CoffeeInput } from './coffee.schema.js';
+
+/** What the service needs from storage. The service depends on this contract, not on Sequelize. */
+export interface CoffeeRepository {
+  findAll(): Promise<CoffeeDTO[]>;
+  count(): Promise<number>;
+  findById(id: number): Promise<CoffeeDTO | null>;
+  create(input: CoffeeInput): Promise<CoffeeDTO>;
+  update(id: number, input: CoffeeInput): Promise<CoffeeDTO | null>;
+  delete(id: number): Promise<boolean>;
+  /** Replaces every row with the original mock data. */
+  reset(): Promise<CoffeeDTO[]>;
+}
 
 const toDTO = (row: MockCoffee): CoffeeDTO => row.get({ plain: true });
 
-/** Data access for the playground through the ORM model. */
-export const coffeeRepository = {
-  async findAll(): Promise<CoffeeDTO[]> {
+/** CoffeeRepository backed by the Sequelize model. */
+export const sequelizeCoffeeRepository: CoffeeRepository = {
+  async findAll() {
     return (await MockCoffee.findAll({ order: [['id', 'ASC']] })).map(toDTO);
   },
 
-  count() {
-    return MockCoffee.count();
-  },
+  count: () => MockCoffee.count(),
 
-  async findById(id: number): Promise<CoffeeDTO | null> {
+  async findById(id) {
     const row = await MockCoffee.findByPk(id);
     return row && toDTO(row);
   },
 
-  async create(input: CoffeeInput): Promise<CoffeeDTO> {
+  async create(input) {
     return toDTO(await MockCoffee.create(input));
   },
 
-  async update(id: number, input: CoffeeInput): Promise<CoffeeDTO | null> {
+  async update(id, input) {
     const row = await MockCoffee.findByPk(id);
     if (!row) return null;
     return toDTO(await row.update(input));
   },
 
-  async delete(id: number): Promise<boolean> {
+  async delete(id) {
     return (await MockCoffee.destroy({ where: { id } })) > 0;
   },
 
   /** Deletes every row and inserts the mock data again, in one transaction. */
-  async reset(): Promise<CoffeeDTO[]> {
+  async reset() {
     await MockCoffee.sequelize!.transaction(async (transaction) => {
       await MockCoffee.destroy({ where: {}, transaction });
       await MockCoffee.bulkCreate(mockCoffees, { transaction });
     });
-    return this.findAll();
+    return sequelizeCoffeeRepository.findAll();
   },
 };

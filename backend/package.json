@@ -1,5 +1,5 @@
 {
-  "name": "prisma-api",
+  "name": "crud-api",
   "version": "1.0.0",
   "description": "REST API (CRUD) with Express 5, Sequelize and SQLite",
   "main": "dist/server.js",

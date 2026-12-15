@@ -1,6 +1,6 @@
 import { mockCoffees } from '../modules/playground/coffee.mockData.js';
 import { connectDatabase, MockCoffee, Program, sequelize } from './index.js';
-import { seedPrograms } from './seedData.js';
+import { seedPrograms } from '../modules/programs/program.seedData.js';
 
 /** Inserts the playground mock data when its table is empty. Returns how many were inserted. */
 export async function seedPlaygroundIfEmpty(): Promise<number> {

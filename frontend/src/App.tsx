@@ -10,7 +10,7 @@ import { StudioProvider, useStudio } from './lib/studio';
 import { About } from './sections/About';
 import { Closing } from './sections/Closing';
 import { Hero } from './sections/Hero';
-import { Playground } from './sections/Playground';
+import { Playground } from './sections/playground/Playground';
 import { Stack } from './sections/stack';
 
 function Page() {

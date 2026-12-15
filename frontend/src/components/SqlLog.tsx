@@ -11,18 +11,6 @@ export interface SqlEntry {
   statements: string[];
 }
 
-/** Reads the X-Executed-SQL header: base64 of a JSON array of the statements Sequelize ran. */
-export function readExecutedSql(res: Response): string[] {
-  const header = res.headers.get('X-Executed-SQL');
-  if (!header) return [];
-  try {
-    const bytes = Uint8Array.from(atob(header), (c) => c.charCodeAt(0));
-    return JSON.parse(new TextDecoder().decode(bytes));
-  } catch {
-    return [];
-  }
-}
-
 const VERB_STYLE: Record<string, string> = {
   INSERT: 'bg-[#A9BBA2]/20 text-[#A9BBA2]',
   UPDATE: 'bg-[#C8B58E]/20 text-[#C8B58E]',

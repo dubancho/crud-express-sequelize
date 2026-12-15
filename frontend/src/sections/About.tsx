@@ -3,7 +3,7 @@ import { WordsPullUpMultiStyle } from '../components/WordsPullUpMultiStyle';
 import { useI18n } from '../lib/i18n';
 import { PRIMARY } from '../lib/motion';
 
-/** "Our story": who builds Prisma. */
+/** "Our story": who built the project. */
 export function About() {
   const { t, lang } = useI18n();
 

@@ -182,7 +182,7 @@ export const en = {
         { label: 'Language', value: 'TypeScript (strict)' },
         { label: 'Validation', value: 'Zod 4' },
         { label: 'Security', value: 'JWT · helmet · CORS' },
-        { label: 'Tests', value: '37 · node:test' },
+        { label: 'Tests', value: '44 · node:test' },
       ],
       pathLabel: 'The path of one request',
       layers: [
@@ -256,7 +256,7 @@ export const en = {
       eyebrow: 'Database',
       title: { before: 'SQLite: one ', accent: 'file', after: ', three tables.' },
       body: [
-        'The data lives in **SQLite**, a relational database engine that runs inside the API process. There is no database server to install: everything is stored in one local file, `backend/data/prisma.db`, set by `DATABASE_PATH`.',
+        'The data lives in **SQLite**, a relational database engine that runs inside the API process. There is no database server to install: everything is stored in one local file, `backend/data/crud.db`, set by `DATABASE_PATH`.',
         'Sequelize talks to it through the sqlite3 driver. A third table, `mock_coffees`, holds the mock data of the live demo below. The tests use a throwaway in-memory database instead.',
       ],
       facts: {

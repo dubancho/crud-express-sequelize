@@ -26,7 +26,7 @@ export const ENDPOINTS: Endpoint[] = [
     access: 'public',
     request: `curl -X POST ${BASE}/auth/login \\
   -H "Content-Type: application/json" \\
-  -d '{"email":"admin@prisma.studio","password":"…"}'`,
+  -d '{"email":"admin@crud.dev","password":"…"}'`,
     status: '200 OK',
     response: `{
   "data": {

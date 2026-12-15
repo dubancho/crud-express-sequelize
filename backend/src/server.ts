@@ -8,5 +8,5 @@ const seeded = await seedIfEmpty();
 if (seeded) console.log(`Seeded ${seeded} programs`);
 
 createApp().listen(env.PORT, () => {
-  console.log(`Prisma API listening on http://localhost:${env.PORT}/api`);
+  console.log(`CRUD API listening on http://localhost:${env.PORT}/api`);
 });

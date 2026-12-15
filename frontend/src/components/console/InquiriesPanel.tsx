@@ -35,7 +35,7 @@ export function InquiriesPanel() {
     } catch (err) {
       setError(err instanceof Error ? err.message : t.inquiries.couldNotLoad);
     }
-  }, [guard, page, filter]);
+  }, [guard, page, filter, t.inquiries.couldNotLoad]);
 
   useEffect(() => {
     load();

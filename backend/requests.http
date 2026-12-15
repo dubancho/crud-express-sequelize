@@ -1,4 +1,4 @@
-### Prisma API: manual requests
+### CRUD API: manual requests
 ### Use with the VS Code "REST Client" extension or JetBrains HTTP Client.
 ### Run "Login" first; the token is reused by the requests below.
 

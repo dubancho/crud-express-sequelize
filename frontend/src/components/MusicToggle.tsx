@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useI18n } from '../lib/i18n';
 import { LofiPlayer } from '../lib/lofi';
 
-const STORAGE_KEY = 'prisma.music';
+const STORAGE_KEY = 'crud.music';
 
 /**
  * Background lo-fi music with a mute button. Browsers block sound until the visitor

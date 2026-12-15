@@ -1,6 +1,5 @@
-import { Router } from 'express';
-import { requireAuth } from '../../middlewares/auth.js';
-import { programController as c } from './program.controller.js';
+import { type RequestHandler, Router } from 'express';
+import type { ProgramController } from './program.controller.js';
 
 /**
  * /api/programs
@@ -11,10 +10,12 @@ import { programController as c } from './program.controller.js';
  *   PATCH  /:id    admin   – partial update
  *   DELETE /:id    admin   – delete
  */
-export const programRoutes = Router()
-  .get('/', c.list)
-  .get('/:id', c.get)
-  .post('/', requireAuth, c.create)
-  .put('/:id', requireAuth, c.replace)
-  .patch('/:id', requireAuth, c.patch)
-  .delete('/:id', requireAuth, c.remove);
+export function createProgramRoutes(c: ProgramController, requireAuth: RequestHandler) {
+  return Router()
+    .get('/', c.list)
+    .get('/:id', c.get)
+    .post('/', requireAuth, c.create)
+    .put('/:id', requireAuth, c.replace)
+    .patch('/:id', requireAuth, c.patch)
+    .delete('/:id', requireAuth, c.remove);
+}

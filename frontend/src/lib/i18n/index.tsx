@@ -5,7 +5,7 @@ import { es } from './es';
 
 export type Lang = 'en' | 'es';
 
-const STORAGE_KEY = 'prisma.lang';
+const STORAGE_KEY = 'crud.lang';
 const DICTIONARIES: Record<Lang, Dict> = { en, es };
 
 function initialLang(): Lang {

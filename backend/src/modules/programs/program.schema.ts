@@ -37,8 +37,6 @@ export const programPatchSchema = programInputSchema
   .partial()
   .refine((body) => Object.keys(body).length > 0, 'Send at least one field to update');
 
-export const idParamSchema = z.object({ id: z.coerce.number().int().positive() });
-
 export type ProgramInput = z.infer<typeof programInputSchema>;
 export type ProgramPatch = z.infer<typeof programPatchSchema>;
 

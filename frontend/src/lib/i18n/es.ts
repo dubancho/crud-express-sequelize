@@ -180,7 +180,7 @@ export const es: Dict = {
         { label: 'Lenguaje', value: 'TypeScript (estricto)' },
         { label: 'Validación', value: 'Zod 4' },
         { label: 'Seguridad', value: 'JWT · helmet · CORS' },
-        { label: 'Pruebas', value: '37 · node:test' },
+        { label: 'Pruebas', value: '44 · node:test' },
       ],
       pathLabel: 'El recorrido de una petición',
       layers: [
@@ -254,7 +254,7 @@ export const es: Dict = {
       eyebrow: 'Base de datos',
       title: { before: 'SQLite: un ', accent: 'archivo', after: ', tres tablas.' },
       body: [
-        'Los datos viven en **SQLite**, un motor de base de datos relacional que corre dentro del proceso de la API. No hay que instalar un servidor de base de datos: todo se guarda en un archivo local, `backend/data/prisma.db`, definido por `DATABASE_PATH`.',
+        'Los datos viven en **SQLite**, un motor de base de datos relacional que corre dentro del proceso de la API. No hay que instalar un servidor de base de datos: todo se guarda en un archivo local, `backend/data/crud.db`, definido por `DATABASE_PATH`.',
         'Sequelize se comunica con él mediante el driver sqlite3. Una tercera tabla, `mock_coffees`, guarda los datos de prueba de la demo en vivo más abajo. Las pruebas usan una base de datos temporal en memoria.',
       ],
       facts: {

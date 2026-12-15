@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { playgroundLimiter } from '../../middlewares/rateLimit.js';
 import { exposeExecutedSql } from '../../middlewares/sqlTrace.js';
-import { coffeeController as c } from './coffee.controller.js';
+import type { CoffeeController } from './coffee.controller.js';
 
 /**
  * /api/playground/coffees: a public sandbox with mock data so visitors can try
@@ -15,11 +15,13 @@ import { coffeeController as c } from './coffee.controller.js';
  *   POST   /reset   restore the mock data
  * Every answer carries the SQL it ran in the X-Executed-SQL header (see sqlTrace.ts).
  */
-export const playgroundRoutes = Router()
-  .use(exposeExecutedSql)
-  .get('/', c.list)
-  .get('/:id', c.get)
-  .post('/reset', playgroundLimiter, c.reset)
-  .post('/', playgroundLimiter, c.create)
-  .put('/:id', playgroundLimiter, c.replace)
-  .delete('/:id', playgroundLimiter, c.remove);
+export function createCoffeeRoutes(c: CoffeeController) {
+  return Router()
+    .use(exposeExecutedSql)
+    .get('/', c.list)
+    .get('/:id', c.get)
+    .post('/reset', playgroundLimiter, c.reset)
+    .post('/', playgroundLimiter, c.create)
+    .put('/:id', playgroundLimiter, c.replace)
+    .delete('/:id', playgroundLimiter, c.remove);
+}

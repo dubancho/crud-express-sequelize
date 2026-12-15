@@ -10,7 +10,7 @@ A full-stack web application whose backend exposes **RESTful services to create,
 ![SQLite](https://img.shields.io/badge/SQLite-3-003B57?logo=sqlite&logoColor=white)
 ![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-37%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-44%20passing-brightgreen)
 
 ## Table of contents
 
@@ -36,7 +36,7 @@ A full-stack web application whose backend exposes **RESTful services to create,
 - **Live demo** built into the page: a REST client that sends real requests to the API and shows, in real time, **the exact SQL each request executes on SQLite**.
 - **"Under the hood" walkthrough**: four scroll-driven chapters covering the framework, the ORM, the REST API and the database.
 - **Admin console** secured with JSON Web Tokens to manage programs and inquiries.
-- **37 automated integration tests** running against an in-memory database.
+- **44 automated tests**: integration tests against an in-memory database and unit tests of the business rules.
 - **Bilingual interface** (English / Spanish) and generative lo-fi background music rendered in the browser.
 
 ## Tech stack
@@ -95,7 +95,7 @@ cp .env.example .env
 npm run dev
 ```
 
-The API is now available at **http://localhost:4000/api**. On first start, Sequelize creates `backend/data/prisma.db`, generates the tables from the models and loads sample data.
+The API is now available at **http://localhost:4000/api**. On first start, Sequelize creates `backend/data/crud.db`, generates the tables from the models and loads sample data.
 
 ### 3. Start the frontend (web client)
 
@@ -115,7 +115,7 @@ Open **http://localhost:5173** in your browser. During development, Vite proxies
 |---|---|---|
 | `PORT` | Port the API listens on | `4000` |
 | `NODE_ENV` | `development`, `production` or `test` | `development` |
-| `DATABASE_PATH` | SQLite file path (`:memory:` for a throwaway database) | `./data/prisma.db` |
+| `DATABASE_PATH` | SQLite file path (`:memory:` for a throwaway database) | `./data/crud.db` |
 | `CORS_ORIGIN` | Allowed browser origins, comma-separated | `http://localhost:5173` |
 | `JWT_SECRET` | Secret used to sign tokens (at least 16 characters) | *change it* |
 | `JWT_EXPIRES_IN` | Session lifetime | `2h` |
@@ -171,7 +171,7 @@ For every request, the page displays:
 - **The JSON response**, with its status code and response time.
 - **The "SQLite · live" panel**, listing the SQL statements Sequelize executed (`INSERT`, `UPDATE`, `DELETE` with their actual values). When validation rejects a request, the panel confirms that no SQL ran.
 
-Changes are persisted to `backend/data/prisma.db`: they survive page reloads and API restarts.
+Changes are persisted to `backend/data/crud.db`: they survive page reloads and API restarts.
 
 ### Admin console
 
@@ -254,7 +254,7 @@ curl -X DELETE http://localhost:4000/api/playground/coffees/3
 
 ## Database and ORM
 
-- **Engine:** SQLite, stored at `backend/data/prisma.db` (configurable through `DATABASE_PATH`).
+- **Engine:** SQLite, stored at `backend/data/crud.db` (configurable through `DATABASE_PATH`).
 - **ORM:** Sequelize 6. Each table is defined once, as a model:
 
 | Model | Table | Purpose |
@@ -276,11 +276,20 @@ Each resource is a self-contained module split into layers with a single respons
 | Routes | `*.routes.ts` | Maps HTTP method + path to a controller; applies auth and rate limits |
 | Controller | `*.controller.ts` | Validates the request, selects the status code, shapes the JSON response |
 | Service | `*.service.ts` | Business rules (not found, duplicates, partial updates) |
-| Repository | `*.repository.ts` | The only layer that touches the database, through the model |
+| Repository | `*.repository.ts` | Storage contract (interface) and its Sequelize implementation; the only layer that touches the database |
 | Model | `*.model.ts` | ORM model: table name, columns, types and constraints |
 | Schema | `*.schema.ts` | Zod validation schemas and TypeScript types |
+| Module | `index.ts` | Wires the module: repository → service → controller → router |
 
-Cross-cutting concerns live in `src/middlewares` (authentication, rate limiting, error handling, SQL tracing), `src/config` (validated environment) and `src/db` (connection, schema sync, seed).
+Cross-cutting concerns live in `src/middlewares` (authentication, rate limiting, error handling, SQL tracing), `src/config` (validated environment), `src/db` (connection, schema sync, seed) and `src/utils` (HTTP errors, pagination, shared validation).
+
+### Design principles (SOLID)
+
+- **Single responsibility:** each layer has one reason to change. Controllers know HTTP, services know the business rules, repositories know storage.
+- **Open/closed:** a new resource is added as a new module and registered in `app.ts`, without modifying the existing ones.
+- **Liskov substitution:** any object that fulfils a repository interface can replace the Sequelize implementation. The unit tests swap in in-memory fakes and the services behave the same.
+- **Interface segregation:** each repository interface exposes only the operations its service uses, and modules receive only what they need (for example, `requireAuth` rather than the whole auth service).
+- **Dependency inversion:** services depend on repository interfaces, controllers on services and the auth middleware on a token-verification function. Concrete implementations are injected through factory functions (`createProgramService(repository)`), and `app.ts` is the single composition root where everything is wired.
 
 ## Testing
 
@@ -289,7 +298,11 @@ cd backend
 npm test
 ```
 
-The **37 integration tests** run against an in-memory SQLite database (your local data is never touched) and cover:
+The suite has **44 tests** and never touches your local data.
+
+**Unit tests** (`tests/services.test.ts`) exercise the business rules in isolation: the services receive in-memory fake repositories instead of Sequelize, so no database or HTTP is involved (unique program numbers, 404s, pagination, the playground row cap).
+
+**Integration tests** (`tests/api.test.ts`) send real HTTP requests to the application backed by an in-memory SQLite database and cover:
 
 - Every CRUD operation on every resource, including the playground.
 - Validation and error handling (400, 401, 404, 409).
