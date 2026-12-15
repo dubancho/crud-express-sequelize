@@ -14,10 +14,8 @@ dist-ssr/
 # Local SQLite database: the API creates and seeds it on first start
 backend/data/
 
-# Walkthrough video: generated files and the recorded voice clips
-presentation/output/
-presentation/voz/*
-!presentation/voz/GUION.md
+# Local tooling to record the walkthrough video (kept out of the repository)
+presentation/
 
 # Logs
 logs/

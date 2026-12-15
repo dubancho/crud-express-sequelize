@@ -63,12 +63,11 @@ A full-stack web application whose backend exposes **RESTful services to create,
 │   ├── tests/              Integration tests
 │   ├── requests.http       Ready-made request for every endpoint
 │   └── .env.example        Configuration template
-├── frontend/               Web client (React + Vite)
-│   └── src/
-│       ├── sections/       Hero, Our story, Under the hood, Live demo, Closing
-│       ├── components/     Admin console, live SQL panel, UI controls
-│       └── lib/            API client, state, translations (i18n), music engine
-└── presentation/           Optional tooling to record a walkthrough video
+└── frontend/               Web client (React + Vite)
+    └── src/
+        ├── sections/       Hero, Our story, Under the hood, Live demo, Closing
+        ├── components/     Admin console, live SQL panel, UI controls
+        └── lib/            API client, state, translations (i18n), music engine
 ```
 
 ## Prerequisites
