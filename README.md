@@ -26,7 +26,6 @@ A full-stack web application whose backend exposes **RESTful services to create,
 - [Testing](#testing)
 - [Security](#security)
 - [Available scripts](#available-scripts)
-- [Walkthrough video (optional)](#walkthrough-video-optional)
 - [Troubleshooting](#troubleshooting)
 - [Author](#author)
 
@@ -325,28 +324,6 @@ The **37 integration tests** run against an in-memory SQLite database (your loca
 | `frontend` | `npm run build` | Build the client to `dist/` |
 | `frontend` | `npm run preview` | Serve the production build locally |
 | `frontend` | `npm run lint` | Lint the code with oxlint |
-
-## Walkthrough video (optional)
-
-The `presentation/` directory records an automated video tour of the page (1600×900, 30 fps) and can mix in a narration recorded with your own voice. It is not required to run the application.
-
-It needs the API and the web client running with `PRESENTATION_MODE=true`, `ffmpeg`, and Chrome, Brave, Edge or Chromium installed.
-
-```bash
-cd presentation
-npm install
-npm run record:es
-```
-
-The video, a timed narration script and subtitles are written to `presentation/output/`. To narrate it yourself, record one clip per block of [`presentation/voz/GUION.md`](presentation/voz/GUION.md) (`01.m4a` … `19.m4a`) into `presentation/voz/`, then run:
-
-```bash
-npm run voice:analyze
-npm run record:es
-npm run voice:mix
-```
-
-The result is `presentation/output/crud-walkthrough-es-voz.mp4`. Recording resets the playground data.
 
 ## Troubleshooting
 
