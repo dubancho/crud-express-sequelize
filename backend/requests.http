@@ -1,0 +1,137 @@
+### Prisma API: manual requests
+### Use with the VS Code "REST Client" extension or JetBrains HTTP Client.
+### Run "Login" first; the token is reused by the requests below.
+
+@base = http://localhost:4000/api
+
+### API index
+GET {{base}}
+
+### Health
+GET {{base}}/health
+
+### Login (credentials come from backend/.env)
+# @name login
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "email": "{{$dotenv ADMIN_EMAIL}}", "password": "{{$dotenv ADMIN_PASSWORD}}" }
+
+###
+@token = {{login.response.body.data.token}}
+
+### ---------------- PROGRAMS ----------------
+
+### List (public, paginated)
+GET {{base}}/programs?page=1&limit=10
+
+### Get one (public)
+GET {{base}}/programs/1
+
+### Create (admin)
+POST {{base}}/programs
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "number": "04",
+  "title": "Color Lab.",
+  "iconUrl": "https://example.com/icon.png",
+  "items": ["Shared LUT library", "Calibrated review rooms"]
+}
+
+### Replace (admin)
+PUT {{base}}/programs/4
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "number": "04",
+  "title": "Color Studio.",
+  "iconUrl": "https://example.com/icon.png",
+  "items": ["Shared LUT library"],
+  "linkUrl": null
+}
+
+### Partial update (admin)
+PATCH {{base}}/programs/4
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "title": "Grading Room." }
+
+### Delete (admin)
+DELETE {{base}}/programs/4
+Authorization: Bearer {{token}}
+
+### ---------------- INQUIRIES ----------------
+
+### Submit (public, the "Join the lab" form)
+POST {{base}}/inquiries
+Content-Type: application/json
+
+{
+  "name": "Ana Restrepo",
+  "email": "ana@example.com",
+  "discipline": "filmmaker",
+  "message": "I would love to join the next workshop."
+}
+
+### List (admin, filter by status)
+GET {{base}}/inquiries?status=new
+Authorization: Bearer {{token}}
+
+### Get one (admin)
+GET {{base}}/inquiries/1
+Authorization: Bearer {{token}}
+
+### Change status (admin)
+PATCH {{base}}/inquiries/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "status": "accepted" }
+
+### Delete (admin)
+DELETE {{base}}/inquiries/1
+Authorization: Bearer {{token}}
+
+### ---------------- PLAYGROUND (public, mock data) ----------------
+
+### List the mock coffees
+GET {{base}}/playground/coffees
+
+### Read one
+GET {{base}}/playground/coffees/1
+
+### Create
+POST {{base}}/playground/coffees
+Content-Type: application/json
+
+{ "name": "Salento Honey", "origin": "Quindío", "roast": "medium", "price": 46000 }
+
+### Replace every field
+PUT {{base}}/playground/coffees/1
+Content-Type: application/json
+
+{ "name": "Jardín Natural", "origin": "Antioquia", "roast": "dark", "price": 45000 }
+
+### Delete
+DELETE {{base}}/playground/coffees/2
+
+### Restore the mock data
+POST {{base}}/playground/coffees/reset
+
+### ---------------- ERRORS ----------------
+
+### 401: no token
+POST {{base}}/programs
+Content-Type: application/json
+
+{}
+
+### 400: validation
+POST {{base}}/inquiries
+Content-Type: application/json
+
+{ "name": "A", "email": "nope", "discipline": "chef", "message": "hi" }

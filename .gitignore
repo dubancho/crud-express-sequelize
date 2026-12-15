@@ -1,0 +1,37 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+dist-ssr/
+*.tsbuildinfo
+
+# Environment variables (secrets). Only the .env.example templates are versioned.
+.env
+.env.*
+!.env.example
+
+# Local SQLite database: the API creates and seeds it on first start
+backend/data/
+
+# Walkthrough video: generated files and the recorded voice clips
+presentation/output/
+presentation/voz/*
+!presentation/voz/GUION.md
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.sw?
+*.local
+
+# Local assistant/tool settings
+.claude/
